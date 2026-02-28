@@ -75,8 +75,3 @@ AgentFHE follows the official **Zama Branding Guidelines**:
 
 ---
 
-## Hackathon Submission
-
-This project was built for the **PL Genesis Hackathon**. It demonstrates a fully integrated vertical slice of a decentralized, privacy-preserving AI economy.
-
-**Verified by FHE.**

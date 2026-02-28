@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Upload, Loader2, CheckCircle2, Shield } from 'lucide-react';
 import { useFHE } from './FHEContext';
-import { useWriteContract } from 'wagmi';
+import { useAccount, useWriteContract, useBalance } from 'wagmi';
+import { Shield, Zap, Lock, Loader2, CheckCircle, ArrowRight } from 'lucide-react';
+import { formatEther, parseUnits, toHex } from 'viem';
 import { CONTRACT_ADDRESSES, ABIS } from '@/lib/constants';
 
 const LendForm = () => {
@@ -12,6 +13,7 @@ const LendForm = () => {
     const [file, setFile] = useState<File | null>(null);
     const [cid, setCid] = useState('');
     const [status, setStatus] = useState<'idle' | 'encrypting' | 'completed'>('idle');
+    const [isProcessing, setIsProcessing] = useState(false);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files?.[0]) {
@@ -24,13 +26,16 @@ const LendForm = () => {
     const handleLend = async () => {
         if (!file) return;
         setStatus('encrypting');
+        setIsProcessing(true);
 
         try {
-            // 1. Local FHE Encryption
+            // 1. Local FHE Encryption (now non-blocking)
             const encryptedBytes = await encryptData(file.size % 1000);
-            const hexCiphertext = `0x${Buffer.from(encryptedBytes).toString('hex')}`;
+            const hexCiphertext = toHex(encryptedBytes);
 
-            // 2. On-chain Deposit
+            console.log("Triggering Wallet for Deposit:", hexCiphertext);
+
+            // 2. On-chain Deposit - THIS SHOULD TRIGGER WALLET IMMEDIATELY
             await writeContractAsync({
                 address: CONTRACT_ADDRESSES.CONFIDENTIAL_POOL as `0x${string}`,
                 abi: ABIS.CONFIDENTIAL_POOL,
@@ -42,6 +47,10 @@ const LendForm = () => {
         } catch (error) {
             console.error('Lend failed:', error);
             setStatus('idle');
+            // Show alert for better feedback
+            alert("Transaction failed or rejected. Please try again.");
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -55,8 +64,8 @@ const LendForm = () => {
             <div className="border-2 border-dashed border-gray-200 rounded-2xl p-8 flex flex-col items-center justify-center text-center space-y-4 hover:border-[#FFD208] transition-all bg-white">
                 {status === 'completed' ? (
                     <div className="space-y-4 animate-in fade-in zoom-in duration-300">
-                        <div className="w-16 h-16 bg-[#FFD208]/10 rounded-full flex items-center justify-center mx-auto">
-                            <CheckCircle2 className="text-[#000000]" size={32} />
+                        <div className="w-12 h-12 bg-[#FFD208] rounded-2xl flex items-center justify-center text-black shadow-lg shadow-[#FFD208]/20">
+                            <Zap size={24} fill="currentColor" />
                         </div>
                         <div>
                             <p className="font-bold text-lg text-black uppercase tracking-tighter">Asset Secured</p>
@@ -71,8 +80,8 @@ const LendForm = () => {
                     </div>
                 ) : (
                     <>
-                        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                            <Upload className="text-gray-400" size={24} />
+                        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center font-black text-gray-400 text-[10px]">
+                            FILE
                         </div>
                         <div>
                             <p className="font-bold text-black uppercase tracking-tighter">{file ? file.name : 'Select AI Model'}</p>
@@ -97,31 +106,34 @@ const LendForm = () => {
 
             <div className="bg-black text-white p-6 rounded-2xl space-y-4">
                 <div className="flex items-center gap-3">
-                    <Shield className="text-[#FFD208]" size={20} />
                     <span className="text-[10px] font-black uppercase tracking-[0.2em]">Confidential Engine Active</span>
                 </div>
 
                 {file && status === 'idle' && (
                     <div className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/10 border-dashed">
-                        <p className="text-[8px] font-black uppercase tracking-widest text-gray-500">TFHE Gas Est.</p>
-                        <p className="text-xs font-black text-[#FFD208]">~0.032 ETH</p>
+                        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-[#FFD208]">
+                            <span className="flex items-center gap-1"><Shield size={10} /> Encryption Active</span>
+                            <span>TFHE-RS v0.6</span>
+                        </div>
                     </div>
                 )}
 
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+                        <Lock size={14} className="text-[#FFD208]" />
+                    </div>
+                    <p className="text-[9px] text-gray-400 font-bold uppercase leading-relaxed">
+                        Your assets are homomorphically encrypted before being sent to the pool. Only the Gateway holds the re-encryption key for your account.
+                    </p>
+                </div>
+
                 <button
-                    disabled={!file || status !== 'idle'}
+                    disabled={!file || status !== 'idle' || isProcessing}
                     onClick={handleLend}
-                    className={`w-full py-4 rounded-xl font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${!file || status !== 'idle' ? 'bg-gray-800 text-gray-500' : 'bg-[#FFD208] text-black active:scale-95'
+                    className={`w-full py-4 rounded-xl font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${!file || status !== 'idle' || isProcessing ? 'bg-gray-800 text-gray-500' : 'bg-[#FFD208] text-black active:scale-95'
                         }`}
                 >
-                    {status === 'encrypting' ? (
-                        <>
-                            <Loader2 className="animate-spin" size={20} />
-                            TFHE Processing...
-                        </>
-                    ) : (
-                        'Secure & Deposit'
-                    )}
+                    {status === 'encrypting' ? 'TFHE Processing...' : 'Secure & Deposit'}
                 </button>
             </div>
         </div>

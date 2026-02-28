@@ -29,6 +29,11 @@ export default {
             accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
             chainId: 11155111,
         },
+        zamaSepolia: {
+            url: "https://gateway.sepolia.zama.ai/",
+            accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+            chainId: 11155111, // Zama Sepolia uses the same chain ID as standard Sepolia but a different RPC
+        },
     },
     fhevm: {
         kmsContractAddress: "0xEb91396a8be44C4702E39d481682B637385a49D2",

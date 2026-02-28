@@ -1,7 +1,5 @@
-'use client';
-
-import React from 'react';
-import { Lock } from 'lucide-react';
+import { LucideIcon, Lock } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface StatCardProps {
     label: string;

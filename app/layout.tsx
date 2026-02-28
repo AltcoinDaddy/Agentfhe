@@ -4,7 +4,6 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import BottomNav from "@/components/BottomNav";
 import { WalletButton } from '@/components/WalletButton';
-import GatewayStatus from '@/components/GatewayStatus';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -45,7 +44,6 @@ export default function RootLayout({
               {children}
             </main>
 
-            <GatewayStatus />
             <BottomNav />
           </div>
         </Providers>

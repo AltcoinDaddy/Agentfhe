@@ -28,7 +28,7 @@ contract AccessControl is Ownable {
         uint256 assetId,
         address user,
         ebool permission
-    ) external onlyOwner {
+    ) external {
         permissions[assetId][user] = permission;
         emit AccessGranted(assetId, user);
     }

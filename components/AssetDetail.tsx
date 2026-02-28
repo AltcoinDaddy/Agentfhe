@@ -1,7 +1,5 @@
-'use client';
-
 import React from 'react';
-import { Shield, Lock, Activity, Users, Zap, Clock, ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Zap, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface AssetDetailProps {
@@ -13,9 +11,10 @@ interface AssetDetailProps {
         isEncrypted: boolean;
     };
     onBack: () => void;
+    onClose: () => void;
 }
 
-const AssetDetail = ({ asset, onBack }: AssetDetailProps) => {
+const AssetDetail = ({ asset, onBack, onClose }: AssetDetailProps) => {
     return (
         <motion.div
             initial={{ opacity: 0, x: 20 }}
@@ -27,18 +26,19 @@ const AssetDetail = ({ asset, onBack }: AssetDetailProps) => {
                 onClick={onBack}
                 className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-black transition-colors"
             >
-                <ChevronLeft size={14} />
                 Back to Market
             </button>
 
             <header className="space-y-2">
-                <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FFD208] bg-black px-2 py-1 rounded w-fit italic">
-                        {asset.type}
+                <div className="flex justify-between items-center mb-6">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-[#FFD208] bg-black px-2 py-1 rounded w-fit italic">
+                        Activity
                     </span>
-                    <Lock size={14} className="text-gray-300" />
+                    <button onClick={onClose} className="p-2 bg-gray-100 rounded-full font-black text-xs px-3">
+                        CLOSE
+                    </button>
                 </div>
-                <h2 className="text-4xl font-black tracking-tighter uppercase leading-none">{asset.name}</h2>
+                <h2 className="text-3xl font-black tracking-tighter uppercase mt-1">{asset.name}</h2>
             </header>
 
             <div className="grid grid-cols-2 gap-4">
@@ -57,7 +57,6 @@ const AssetDetail = ({ asset, onBack }: AssetDetailProps) => {
                     <p className="text-[8px] font-black uppercase tracking-widest text-gray-400">Encryption</p>
                     <p className="text-2xl font-black uppercase tracking-tighter">TFHE</p>
                     <div className="flex items-center gap-1 mt-2">
-                        <Shield size={12} className="text-green-500" />
                         <span className="text-[8px] font-black text-green-500 uppercase">Verified</span>
                     </div>
                 </div>
@@ -65,7 +64,6 @@ const AssetDetail = ({ asset, onBack }: AssetDetailProps) => {
 
             <section className="space-y-4">
                 <h3 className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2 border-b border-gray-100 pb-2">
-                    <Activity size={14} />
                     Confidential History
                 </h3>
                 <div className="space-y-3">
@@ -76,8 +74,8 @@ const AssetDetail = ({ asset, onBack }: AssetDetailProps) => {
                     ].map((step, i) => (
                         <div key={i} className="flex justify-between items-center p-4 bg-[#F4F4F4] rounded-2xl group hover:bg-black hover:text-white transition-all">
                             <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 bg-white text-black rounded-lg flex items-center justify-center">
-                                    <Clock size={14} />
+                                <div className="w-8 h-8 bg-white text-black rounded-lg flex items-center justify-center shadow-sm">
+                                    <Zap size={14} fill="currentColor" />
                                 </div>
                                 <div>
                                     <p className="text-[10px] font-black uppercase tracking-tight">{step.op}</p>
@@ -95,7 +93,7 @@ const AssetDetail = ({ asset, onBack }: AssetDetailProps) => {
 
             <div className="p-6 bg-black text-white rounded-3xl space-y-4 relative overflow-hidden">
                 <div className="absolute top-0 right-0 p-4 opacity-10">
-                    <Zap size={80} className="text-[#FFD208]" />
+                    <Lock size={80} className="text-[#FFD208]" />
                 </div>
                 <div>
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FFD208] mb-1 italic">Resource Allocation</p>

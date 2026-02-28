@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Shield, Activity, Lock, Cpu } from 'lucide-react';
 import { useFHE } from './FHEContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -28,9 +27,9 @@ const GatewayStatus = () => {
                     : "bg-white/80 border-gray-100 text-gray-400"
                     }`}>
                     <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isActive ? "bg-[#FFD208] text-black" : "bg-gray-100 text-gray-300"
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors font-black text-[10px] ${isActive ? "bg-[#FFD208] text-black" : "bg-gray-100 text-gray-300"
                             }`}>
-                            {isEncrypting ? <Lock size={16} /> : isDecrypting ? <Shield size={16} /> : <Cpu size={16} />}
+                            FHE
                         </div>
                         <div>
                             <p className="text-[10px] font-black uppercase tracking-widest leading-none mb-0.5">{getStatusText()}</p>

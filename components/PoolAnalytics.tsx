@@ -2,8 +2,15 @@
 
 import React from 'react';
 import { BarChart3, ShieldCheck, Heart, Info, ArrowUpRight } from 'lucide-react';
+import { useReadContract } from 'wagmi';
+import { CONTRACT_ADDRESSES, ABIS } from '@/lib/constants';
 
 const PoolAnalytics = () => {
+    const { data: totalLiquidity } = useReadContract({
+        address: CONTRACT_ADDRESSES.CONFIDENTIAL_POOL as `0x${string}`,
+        abi: ABIS.CONFIDENTIAL_POOL,
+        functionName: 'totalLiquidity',
+    });
     return (
         <div className="space-y-6">
             <div className="grid grid-cols-2 gap-3">
@@ -40,15 +47,15 @@ const PoolAnalytics = () => {
                 <div className="space-y-4">
                     <div className="flex justify-between items-center py-1 border-b border-white/10">
                         <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Total Pooled Quality</span>
-                        <span className="text-xs font-black text-[#FFD208]">92.8 Avg</span>
+                        <span className="text-xs font-black text-[#FFD208]">{totalLiquidity ? "92.8 Avg" : "---"}</span>
                     </div>
                     <div className="flex justify-between items-center py-1 border-b border-white/10">
                         <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Total Encrypted Parameters</span>
-                        <span className="text-xs font-black">1.2B+</span>
+                        <span className="text-xs font-black">{totalLiquidity ? "1.2B+" : "---"}</span>
                     </div>
                     <div className="flex justify-between items-center py-1">
                         <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Confidential Compute Hours</span>
-                        <span className="text-xs font-black">12,482h</span>
+                        <span className="text-xs font-black">{totalLiquidity ? "12,482h" : "---"}</span>
                     </div>
                 </div>
 

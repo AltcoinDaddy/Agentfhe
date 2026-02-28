@@ -1,8 +1,5 @@
-'use client';
-
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Vote, Loader2, CheckCircle, BarChart3, Lock } from 'lucide-react';
+import { Gavel, CheckCircle, Loader2, Info, ArrowUp, Flag } from 'lucide-react';
 import { useFHE } from './FHEContext';
 
 const Governance = () => {
@@ -21,9 +18,14 @@ const Governance = () => {
 
     return (
         <div className="space-y-6">
-            <div className="space-y-2">
-                <h2 className="text-2xl font-black tracking-tighter uppercase">Governance</h2>
-                <p className="text-sm text-gray-500 font-medium">Protocol decisions made privately. Voting tallying occurs homomorphically onchain.</p>
+            <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 bg-[#FFD208] text-black rounded-xl flex items-center justify-center shadow-lg shadow-[#FFD208]/20">
+                    <Gavel size={20} />
+                </div>
+                <div>
+                    <h3 className="text-lg font-black uppercase tracking-tighter">Confidential Governance</h3>
+                    <p className="text-[10px] text-gray-400 font-bold uppercase">Cast encrypted votes on-chain</p>
+                </div>
             </div>
 
             <div className="space-y-4">
@@ -31,17 +33,21 @@ const Governance = () => {
                     <div key={p.id} className="bg-white border border-gray-100 rounded-3xl p-6 space-y-4 shadow-sm">
                         <div className="flex justify-between items-start">
                             <div className="space-y-1">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-[#FFD208] bg-black px-2 py-0.5 rounded italic">Active Proposal</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-[10px] font-black uppercase tracking-widest text-[#FFD208] bg-black px-2 py-1 rounded w-fit italic">
+                                        Active Proposal
+                                    </span>
+                                    <Info size={12} className="text-gray-300" />
+                                </div>
                                 <h3 className="font-black text-lg leading-tight tracking-tighter uppercase">{p.title}</h3>
                             </div>
-                            <Lock size={16} className="text-gray-200" />
+                            {/* Removed Lock icon */}
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="bg-[#F4F4F4] p-3 rounded-xl">
                                 <p className="text-[8px] font-black uppercase tracking-widest text-gray-400">Current Tally</p>
-                                <p className="text-xs font-black uppercase flex items-center gap-1 mt-1">
-                                    <BarChart3 size={12} className="text-[#FFD208]" />
+                                <p className="text-xs font-black uppercase mt-1">
                                     Confidential
                                 </p>
                             </div>

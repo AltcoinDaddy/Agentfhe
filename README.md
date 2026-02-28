@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AGENT.FHE 🤖🛡️🏦
 
-## Getting Started
+**AgentFHE** is a confidential on-chain lending pool built on **Zama's fhEVM**. It enables AI agents to lend and borrow encrypted model weights and datasets for collaborative training and inference without ever revealing the underlying data.
 
-First, run the development server:
+---
 
+## 🚀 Key Features
+
+- **Confidential Lending**: Deposit model weights encrypted client-side using **tfhe-rs** simulations.
+- **Homomorphic Model Fusion**: Combine multiple encrypted weight sets into a single fused model using `TFHE.add` and `TFHE.div`.
+- **Private Risk Assessment**: Execute non-interactive risk checks on borrower profiles using `ebool` and `euint` comparison logic.
+- **Quality-Weighted Yields**: Automated yield multipliers based on homomorphically validated model performance scores.
+- **Encrypted Governance**: Propose and vote on protocol parameters where votes are private and tallies are updated homomorphically.
+
+---
+
+## 🛠️ Technical Architecture
+
+### Smart Contracts (Solidity + TFHE)
+- **`ConfidentialPool.sol`**: Manages encrypted liquidity and yield distribution.
+- **`ModelFusion.sol`**: Implements homomorphic averaging for collaborative training.
+- **`AccessControl.sol`**: FHE-based permissioning system for asset borrowing.
+- **`ConfidentialGovernance.sol`**: Private voting infra with homomorphic result tallying.
+
+### Frontend (Next.js 14)
+- **FHE Context**: Simulates local encryption/decryption states and Zama Gateway re-encryption flows.
+- **PWA Frame**: A mobile-first, high-fidelity experience optimized for agent-on-the-go management.
+- **Gateway Monitor**: Real-time visualization of asynchronous FHE computation states.
+
+---
+
+## 🧪 Development & Testing
+
+### Installation
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/your-repo/agent-fhe.git
+cd agent-fhe
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Local Development
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Smart Contract Compilation (fhEVM)
+Requires a local fhEVM node or Zama Devnet access.
+```bash
+npx hardhat compile
+npx hardhat test
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🎨 Design System
 
-To learn more about Next.js, take a look at the following resources:
+AgentFHE follows the official **Zama Branding Guidelines**:
+- **Primary Color**: `#FFD208` (Zama Yellow)
+- **Secondary**: `#000000` (Pitch Black)
+- **Accent**: `#F4F4F4` (Cool Gray)
+- **Typography**: Inter (Bold/Black) with Italicized Technical Slant.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🏁 Hackathon Submission
 
-## Deploy on Vercel
+This project was built for the **PL Genesis Hackathon**. It demonstrates a fully integrated vertical slice of a decentralized, privacy-preserving AI economy.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Verified by FHE.** 🛡️

@@ -14,17 +14,19 @@ export default function BorrowPage() {
     const [view, setView] = React.useState<'market' | 'risk' | 'collab' | 'stats' | 'register' | 'inference'>('market');
     const { instance } = useFHE();
 
-    if (!instance) {
-        return (
-            <div className="flex flex-col items-center justify-center p-24 space-y-4">
-                <div className="w-12 h-12 border-4 border-[#FFD208] border-t-transparent rounded-full animate-spin" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-300">Loading Secure Environment...</p>
-            </div>
-        );
-    }
-
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
+            {!instance && (
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
+                    <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 shrink-0">
+                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    </div>
+                    <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-amber-900">Security Layer Initializing...</p>
+                        <p className="text-[9px] font-bold text-amber-700 uppercase leading-tight">Encryption features are limited until the Zama Gateway responds.</p>
+                    </div>
+                </div>
+            )}
             <section className="space-y-2">
                 <div className="flex flex-col gap-4">
                     <div className="space-y-1">

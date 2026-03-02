@@ -1,16 +1,17 @@
 export const CONTRACT_ADDRESSES = {
-    CONFIDENTIAL_POOL: '0x8e73AE04A1f14723F85AEA0c8A6D3cf63a07570e',
-    MODEL_FUSION: '0xe223B5741378ba446887145C644271f9aF0feF19',
-    CONFIDENTIAL_GOVERNANCE: '0x8C4c50F2eE0580b93bB76F36c25D1f620D93D7a2',
-    RISK_ENGINE: '0x31d188cc7EEADAe66C8cb699F415d3dbFe4964bF',
-    ACCESS_CONTROL: '0x94BE51dbBB0228976Ca943116c4c442234D73aBA',
+    // These will be updated after redeployment
+    CONFIDENTIAL_POOL: "0xc088b7456E6c5dd5be6bD223E45395817acF8446",
+    MODEL_FUSION: "0x1eA6da0C444be43aC326D75fd11674956D1f3b6e",
+    CONFIDENTIAL_GOVERNANCE: "0xE2c0Cb21221b95138049B3BCBA6DA382833F934B",
+    RISK_ENGINE: "0xEf749056feF59A13f9476bbA05eB163EEb280442",
+    ACCESS_CONTROL: "0xAAf3A64b9E5A5B88e08D23b6f3fAdEb83E5435Ea"
 };
 
 export const ABIS = {
     CONFIDENTIAL_POOL: [
-        { "inputs": [{ "internalType": "euint32", "name": "encryptedValue", "type": "bytes32" }, { "internalType": "string", "name": "cid", "type": "string" }], "name": "deposit", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
-        { "inputs": [], "name": "getBalance", "outputs": [{ "internalType": "euint32", "name": "", "type": "bytes32" }], "stateMutability": "view", "type": "function" },
-        { "inputs": [], "name": "totalLiquidity", "outputs": [{ "internalType": "euint32", "name": "", "type": "bytes32" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [{ "internalType": "einput", "name": "encryptedValue", "type": "bytes32" }, { "internalType": "bytes", "name": "inputProof", "type": "bytes" }, { "internalType": "string", "name": "cid", "type": "string" }], "name": "deposit", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [], "name": "getBalance", "outputs": [{ "internalType": "euint32", "name": "", "type": "uint32" }], "stateMutability": "view", "type": "function" },
+        { "inputs": [], "name": "totalLiquidity", "outputs": [{ "internalType": "euint32", "name": "", "type": "uint32" }], "stateMutability": "view", "type": "function" },
         {
             "anonymous": false, "inputs": [
                 { "indexed": true, "internalType": "address", "name": "lender", "type": "address" },
@@ -20,21 +21,20 @@ export const ABIS = {
         }
     ],
     MODEL_FUSION: [
-        { "inputs": [{ "internalType": "uint256", "name": "fusionId", "type": "uint256" }, { "internalType": "euint32", "name": "encryptedWeight", "type": "bytes32" }], "name": "contributeWeight", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
-        { "inputs": [{ "internalType": "uint256", "name": "fusionId", "type": "uint256" }], "name": "generateFusedModel", "outputs": [{ "internalType": "euint32", "name": "", "type": "bytes32" }], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "uint256", "name": "modelId", "type": "uint256" }, { "internalType": "einput", "name": "encryptedWeight", "type": "bytes32" }, { "internalType": "bytes", "name": "inputProof", "type": "bytes" }], "name": "contributeWeight", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "uint256", "name": "modelId", "type": "uint256" }], "name": "generateFusedModel", "outputs": [{ "internalType": "euint32", "name": "", "type": "uint32" }], "stateMutability": "view", "type": "function" },
         {
             "anonymous": false, "inputs": [
-                { "indexed": true, "internalType": "uint256", "name": "fusionId", "type": "uint256" },
-                { "indexed": true, "internalType": "address", "name": "agent", "type": "address" },
-                { "indexed": false, "internalType": "uint256", "name": "index", "type": "uint256" }
-            ], "name": "WeightContributed", "type": "event"
+                { "indexed": true, "internalType": "uint256", "name": "modelId", "type": "uint256" },
+                { "indexed": true, "internalType": "address", "name": "contributor", "type": "address" }
+            ], "name": "ContributionAdded", "type": "event"
         }
     ],
     RISK_ENGINE: [
-        { "inputs": [{ "internalType": "euint32", "name": "score", "type": "bytes32" }, { "internalType": "uint32", "name": "threshold", "type": "uint32" }], "name": "isQualified", "outputs": [{ "internalType": "ebool", "name": "", "type": "bytes32" }], "stateMutability": "nonpayable", "type": "function" }
+        { "inputs": [{ "internalType": "einput", "name": "encryptedScore", "type": "bytes32" }, { "internalType": "bytes", "name": "inputProof", "type": "bytes" }, { "internalType": "uint32", "name": "threshold", "type": "uint32" }], "name": "isQualified", "outputs": [{ "internalType": "ebool", "name": "result", "type": "uint256" }], "stateMutability": "nonpayable", "type": "function" }
     ],
     ACCESS_CONTROL: [
-        { "inputs": [{ "internalType": "uint256", "name": "assetId", "type": "uint256" }, { "internalType": "address", "name": "user", "type": "address" }, { "internalType": "ebool", "name": "permission", "type": "bytes32" }], "name": "setAccess", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "uint256", "name": "assetId", "type": "uint256" }, { "internalType": "address", "name": "user", "type": "address" }, { "internalType": "einput", "name": "permission", "type": "bytes32" }, { "internalType": "bytes", "name": "inputProof", "type": "bytes" }], "name": "setAccess", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
         {
             "anonymous": false, "inputs": [
                 { "indexed": true, "internalType": "uint256", "name": "assetId", "type": "uint256" },
@@ -43,7 +43,8 @@ export const ABIS = {
         }
     ],
     CONFIDENTIAL_GOVERNANCE: [
-        { "inputs": [{ "internalType": "uint256", "name": "proposalId", "type": "uint256" }, { "internalType": "euint32", "name": "vote", "type": "bytes32" }], "name": "castVote", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "inputs": [{ "internalType": "uint256", "name": "proposalId", "type": "uint256" }, { "internalType": "einput", "name": "encryptedVote", "type": "bytes32" }, { "internalType": "bytes", "name": "inputProof", "type": "bytes" }], "name": "castVote", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+        { "name": "getEncryptedResult", "inputs": [{ "internalType": "uint256", "name": "proposalId", "type": "uint256" }], "outputs": [{ "internalType": "euint32", "name": "", "type": "uint32" }], "stateMutability": "view", "type": "function" },
         {
             "anonymous": false, "inputs": [
                 { "indexed": true, "internalType": "uint256", "name": "proposalId", "type": "uint256" },
@@ -54,8 +55,9 @@ export const ABIS = {
 };
 
 export const ZAMA_SEPOLIA_CONFIG = {
-    kmsContractAddress: '0x9D688eC69903Ba963F9E8204E9d60EBC82672BA7',
-    aclContractAddress: '0x787A5B96fD5E4e29C8B6488bc62C2E17Af1610Be',
-    networkUrl: 'https://gateway.sepolia.zama.ai/',
+    kmsContractAddress: '0xbE0E383937d564D7FF0BC3b46c51f0bF8d5C311A',
+    aclContractAddress: '0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D',
+    networkUrl: 'https://eth-sepolia.public.blastapi.io',
+    gatewayUrl: 'https://relayer.testnet.zama.org',
     chainId: 11155111
 };

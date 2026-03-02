@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "@fhevm/solidity/lib/FHE.sol";
+import "fhevm/lib/TFHE.sol";
+import "fhevm/config/ZamaFHEVMConfig.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
  * @title AccessControl
  * @dev Manages encrypted access rights for AI assets.
- * Uses ebool to store whether a user has permission to access an asset.
  */
-contract AccessControl is Ownable {
+contract AccessControl is SepoliaZamaFHEVMConfig, Ownable {
     // Mapping of Asset ID => User Address => Encrypted Permission Status
     mapping(uint256 => mapping(address => ebool)) internal permissions;
 
@@ -19,23 +19,20 @@ contract AccessControl is Ownable {
     constructor() Ownable(msg.sender) {}
 
     /**
-     * @dev Grant encrypted access to an asset.
-     * @param assetId The ID of the asset.
-     * @param user The address of the user.
-     * @param permission Encrypted permission status.
+     * @dev Grant access to an asset using encrypted permission.
      */
     function setAccess(
         uint256 assetId,
         address user,
-        ebool permission
+        einput permission,
+        bytes calldata inputProof
     ) external {
-        permissions[assetId][user] = permission;
+        permissions[assetId][user] = TFHE.asEbool(permission, inputProof);
         emit AccessGranted(assetId, user);
     }
 
     /**
-     * @dev Check if a user has access to an asset (encrypted).
-     * This result can be used in downstream FHE computations.
+     * @dev Check if a user has access to an asset (returns ebool).
      */
     function hasAccess(
         uint256 assetId,
@@ -45,7 +42,7 @@ contract AccessControl is Ownable {
     }
 
     /**
-     * @dev Get encrypted access handle for self.
+     * @dev Get access status for self.
      */
     function viewSelfAccess(uint256 assetId) external view returns (ebool) {
         return permissions[assetId][msg.sender];

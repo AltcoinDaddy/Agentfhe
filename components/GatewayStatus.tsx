@@ -5,10 +5,11 @@ import { useFHE } from './FHEContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const GatewayStatus = () => {
-    const { isEncrypting, isDecrypting, isProcessing } = useFHE();
-    const isActive = isEncrypting || isDecrypting || isProcessing;
+    const { isEncrypting, isDecrypting, isProcessing, isTxPending, txHash } = useFHE();
+    const isActive = isEncrypting || isDecrypting || isProcessing || isTxPending;
 
     const getStatusText = () => {
+        if (isTxPending) return "Transaction Processing...";
         if (isEncrypting) return "TFHE Encryption Active";
         if (isDecrypting) return "FHE Gateway Re-encryption";
         if (isProcessing) return "Executing Homomorphic Logic";
@@ -26,14 +27,16 @@ const GatewayStatus = () => {
                     ? "bg-black border-[#FFD208] text-[#FFD208]"
                     : "bg-white/80 border-gray-100 text-gray-400"
                     }`}>
-                    <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors font-black text-[10px] ${isActive ? "bg-[#FFD208] text-black" : "bg-gray-100 text-gray-300"
+                    <div className="flex items-center gap-3 overflow-hidden">
+                        <div className={`w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center transition-colors font-black text-[10px] ${isActive ? "bg-[#FFD208] text-black" : "bg-gray-100 text-gray-300"
                             }`}>
                             FHE
                         </div>
-                        <div>
-                            <p className="text-[10px] font-black uppercase tracking-widest leading-none mb-0.5">{getStatusText()}</p>
-                            <p className="text-[8px] font-bold opacity-60 uppercase tracking-tighter">Zama FHE Network @ 0x82...f9a</p>
+                        <div className="overflow-hidden">
+                            <p className="text-[10px] font-black uppercase tracking-widest leading-none mb-0.5 whitespace-nowrap">{getStatusText()}</p>
+                            <p className="text-[8px] font-bold opacity-60 uppercase tracking-tighter truncate">
+                                {txHash ? `TX: ${txHash.substring(0, 16)}...` : "Zama FHE Network @ 0x82...f9a"}
+                            </p>
                         </div>
                     </div>
                     {isActive && (

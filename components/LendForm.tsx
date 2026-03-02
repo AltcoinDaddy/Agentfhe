@@ -3,17 +3,21 @@
 import React, { useState } from 'react';
 import { useFHE } from './FHEContext';
 import { useAccount, useWriteContract, useBalance } from 'wagmi';
+import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { Shield, Zap, Lock, Loader2, CheckCircle, ArrowRight } from 'lucide-react';
 import { formatEther, parseUnits, toHex } from 'viem';
 import { CONTRACT_ADDRESSES, ABIS } from '@/lib/constants';
 
 const LendForm = () => {
-    const { isEncrypting, encryptData } = useFHE();
+    const { address, isConnected } = useAccount();
+    const { isEncrypting, encryptData, handleTransaction, isTxPending: isGlobalTxPending } = useFHE();
     const { writeContractAsync } = useWriteContract();
     const [file, setFile] = useState<File | null>(null);
     const [cid, setCid] = useState('');
     const [status, setStatus] = useState<'idle' | 'encrypting' | 'completed'>('idle');
-    const [isProcessing, setIsProcessing] = useState(false);
+    const [isInternalProcessing, setIsInternalProcessing] = useState(false);
+
+    const isProcessing = isInternalProcessing || isGlobalTxPending;
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files?.[0]) {
@@ -24,33 +28,44 @@ const LendForm = () => {
     };
 
     const handleLend = async () => {
+        if (!isConnected || !address) {
+            alert("Please connect your wallet first.");
+            return;
+        }
         if (!file) return;
         setStatus('encrypting');
-        setIsProcessing(true);
+        setIsInternalProcessing(true);
 
         try {
-            // 1. Local FHE Encryption (now non-blocking)
-            const encryptedBytes = await encryptData(file.size % 1000);
-            const hexCiphertext = toHex(encryptedBytes);
+            // 1. Local FHE Encryption (now returns handle and proof)
+            const { handle, proof } = await encryptData(
+                file.size % 1000,
+                CONTRACT_ADDRESSES.CONFIDENTIAL_POOL,
+                address
+            );
 
-            console.log("Triggering Wallet for Deposit:", hexCiphertext);
+            console.log("Triggering Wallet for Deposit with Handle:", handle);
 
-            // 2. On-chain Deposit - THIS SHOULD TRIGGER WALLET IMMEDIATELY
-            await writeContractAsync({
-                address: CONTRACT_ADDRESSES.CONFIDENTIAL_POOL as `0x${string}`,
-                abi: ABIS.CONFIDENTIAL_POOL,
-                functionName: 'deposit',
-                args: [hexCiphertext, cid],
-            });
+            // 2. On-chain Deposit with tracking
+            await handleTransaction(
+                writeContractAsync({
+                    address: CONTRACT_ADDRESSES.CONFIDENTIAL_POOL as `0x${string}`,
+                    abi: ABIS.CONFIDENTIAL_POOL,
+                    functionName: 'deposit',
+                    args: [handle, proof, cid],
+                    gas: BigInt(12000000),
+                }),
+                `Deposit Asset ${file.name}`
+            );
 
             setStatus('completed');
         } catch (error) {
             console.error('Lend failed:', error);
             setStatus('idle');
             // Show alert for better feedback
-            alert("Transaction failed or rejected. Please try again.");
+            // Avoid duplicate alert if it's already handled in handleTransaction
         } finally {
-            setIsProcessing(false);
+            setIsInternalProcessing(false);
         }
     };
 
@@ -127,14 +142,29 @@ const LendForm = () => {
                     </p>
                 </div>
 
-                <button
-                    disabled={!file || status !== 'idle' || isProcessing}
-                    onClick={handleLend}
-                    className={`w-full py-4 rounded-xl font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${!file || status !== 'idle' || isProcessing ? 'bg-gray-800 text-gray-500' : 'bg-[#FFD208] text-black active:scale-95'
-                        }`}
-                >
-                    {status === 'encrypting' ? 'TFHE Processing...' : 'Secure & Deposit'}
-                </button>
+                {!isConnected ? (
+                    <div className="w-full">
+                        <ConnectButton.Custom>
+                            {({ openConnectModal }) => (
+                                <button
+                                    onClick={openConnectModal}
+                                    className="w-full py-4 rounded-xl font-black uppercase tracking-widest bg-[#FFD208] text-black active:scale-95 transition-all"
+                                >
+                                    Connect Wallet to Deposit
+                                </button>
+                            )}
+                        </ConnectButton.Custom>
+                    </div>
+                ) : (
+                    <button
+                        disabled={!file || status !== 'idle' || isProcessing}
+                        onClick={handleLend}
+                        className={`w-full py-4 rounded-xl font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${!file || status !== 'idle' || isProcessing ? 'bg-gray-800 text-gray-500' : 'bg-[#FFD208] text-black active:scale-95'
+                            }`}
+                    >
+                        {status === 'encrypting' ? 'TFHE Processing...' : 'Secure & Deposit'}
+                    </button>
+                )}
             </div>
         </div>
     );

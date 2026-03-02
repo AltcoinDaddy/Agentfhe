@@ -23,6 +23,48 @@ const ActivityLog = () => {
         }
     });
 
+    useWatchContractEvent({
+        address: CONTRACT_ADDRESSES.ACCESS_CONTROL as `0x${string}`,
+        abi: ABIS.ACCESS_CONTROL,
+        eventName: 'AccessGranted',
+        onLogs(logs: any[]) {
+            const newEvs = logs.map(log => ({
+                id: log.transactionHash,
+                type: 'Agent Hired',
+                timestamp: 'Just now'
+            }));
+            setLocalEvents(prev => [...newEvs, ...prev].slice(0, 10));
+        }
+    });
+
+    useWatchContractEvent({
+        address: CONTRACT_ADDRESSES.CONFIDENTIAL_GOVERNANCE as `0x${string}`,
+        abi: ABIS.CONFIDENTIAL_GOVERNANCE,
+        eventName: 'VoteCast',
+        onLogs(logs: any[]) {
+            const newEvs = logs.map(log => ({
+                id: log.transactionHash,
+                type: 'Vote Recorded',
+                timestamp: 'Just now'
+            }));
+            setLocalEvents(prev => [...newEvs, ...prev].slice(0, 10));
+        }
+    });
+
+    useWatchContractEvent({
+        address: CONTRACT_ADDRESSES.MODEL_FUSION as `0x${string}`,
+        abi: ABIS.MODEL_FUSION,
+        eventName: 'WeightContributed',
+        onLogs(logs: any[]) {
+            const newEvs = logs.map(log => ({
+                id: log.transactionHash,
+                type: 'Fusion Contribution',
+                timestamp: 'Just now'
+            }));
+            setLocalEvents(prev => [...newEvs, ...prev].slice(0, 10));
+        }
+    });
+
     return (
         <div className="space-y-4">
             <div className="flex justify-between items-center">

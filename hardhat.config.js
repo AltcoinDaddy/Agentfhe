@@ -1,5 +1,5 @@
 import "@nomicfoundation/hardhat-toolbox";
-// import "@fhevm/hardhat-plugin";
+import "@fhevm/hardhat-plugin";
 import "dotenv/config";
 
 /** @type import('hardhat/config').HardhatUserConfig */
@@ -30,15 +30,15 @@ export default {
             chainId: 11155111,
         },
         zamaSepolia: {
-            url: "https://gateway.sepolia.zama.ai/",
+            url: "https://ethereum-sepolia-rpc.publicnode.com",
             accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
-            chainId: 11155111, // Zama Sepolia uses the same chain ID as standard Sepolia but a different RPC
+            chainId: 11155111,
         },
     },
     fhevm: {
-        kmsContractAddress: "0xEb91396a8be44C4702E39d481682B637385a49D2",
-        aclContractAddress: "0x787A5B96fD5E4e29C8B6488bc62C2E17Af1610Be",
-        relayerUrl: "https://relayer.testnet.zama.cloud",
-        gatewayUrl: "https://gateway.sepolia.zama.ai/",
+        kmsContractAddress: "0xbE0E383937d564D7FF0BC3b46c51f0bF8d5C311A",
+        aclContractAddress: "0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D",
+        relayerUrl: "https://relayer.testnet.zama.org",
+        gatewayUrl: "https://relayer.testnet.zama.org",
     },
 };

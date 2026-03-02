@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Bot, Terminal, Send, Lock, Shield, Cpu, Sparkles, Loader2 } from 'lucide-react';
 import { useAccount } from 'wagmi';
 import { useFHE } from './FHEContext';
+import { CONTRACT_ADDRESSES } from '@/lib/constants';
 
 const AgentInference = () => {
     const { address } = useAccount();
@@ -34,7 +35,9 @@ const AgentInference = () => {
 
         // 1. Encrypt prompt metadata to show real activity
         try {
-            await encryptData(userPrompt.length);
+            if (address) {
+                await encryptData(userPrompt.length, CONTRACT_ADDRESSES.RISK_ENGINE, address);
+            }
 
             // 2. Simulate Inference Response
             setHistory(prev => [...prev, {

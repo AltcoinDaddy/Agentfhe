@@ -2,30 +2,39 @@
 
 import React, { useState } from 'react';
 import { Shield, Lock, Search, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
-import { useWriteContract } from 'wagmi';
-import { toHex } from 'viem';
+import { useWriteContract, useAccount } from 'wagmi';
 import { CONTRACT_ADDRESSES, ABIS } from '@/lib/constants';
 import { useFHE } from './FHEContext';
 
 const RiskAssessment = () => {
+    const { address: userAddress } = useAccount();
     const { encryptData } = useFHE();
     const { writeContractAsync } = useWriteContract();
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState<'qualified' | 'denied' | null>(null);
 
     const runAssessment = async () => {
+        if (!userAddress) {
+            alert("Please connect your wallet first.");
+            return;
+        }
         setLoading(true);
         try {
-            // 1. Encrypt a mock 'quality score' to compare against the on-chain threshold
-            const encryptedBytes = await encryptData(92);
-            const hexCiphertext = toHex(encryptedBytes);
+            // 1. Local FHE Encryption (now returns handle and proof)
+            const { handle, proof } = await encryptData(
+                92,
+                CONTRACT_ADDRESSES.RISK_ENGINE,
+                userAddress
+            );
+
+            console.log("Triggering Wallet for Risk Analysis with Handle:", handle);
 
             // 2. Run on-chain homomorphic comparison
             await writeContractAsync({
                 address: CONTRACT_ADDRESSES.RISK_ENGINE as `0x${string}`,
                 abi: ABIS.RISK_ENGINE,
                 functionName: 'isQualified',
-                args: [hexCiphertext, 85], // Threshold of 85
+                args: [handle, proof, 85], // Threshold of 85
             });
 
             setResult('qualified');

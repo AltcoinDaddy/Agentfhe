@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useAccount, useWriteContract } from 'wagmi';
+import { useAccount, useWriteContract, useWatchContractEvent } from 'wagmi';
+import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { toHex } from 'viem';
 import { Search, Bot, Sparkles, Zap, Lock, Shield, ArrowRight } from 'lucide-react';
 import { CONTRACT_ADDRESSES, ABIS } from '@/lib/constants';
@@ -10,7 +11,7 @@ import { useFHE } from './FHEContext';
 const Marketplace = () => {
     const { address: userAddress, isConnected } = useAccount();
     const { writeContractAsync } = useWriteContract();
-    const { isMock, encryptData } = useFHE();
+    const { isMock, encryptData, handleTransaction, isTxPending } = useFHE();
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [hiringId, setHiringId] = useState<string | null>(null);
@@ -27,28 +28,48 @@ const Marketplace = () => {
         { id: 'ag5', numericId: 105, name: 'BETA-1', address: '0x5555555555555555555555555555555555555555', type: 'Testing', score: 99.9, status: 'Active', model: 'Testing-Tiny', price: '0.0001 ETH/hr' },
     ];
 
+    // Sync hired status with blockchain events
+    useWatchContractEvent({
+        address: CONTRACT_ADDRESSES.ACCESS_CONTROL as `0x${string}`,
+        abi: ABIS.ACCESS_CONTROL,
+        eventName: 'AccessGranted',
+        onLogs(logs: any[]) {
+            logs.forEach(log => {
+                const assetId = log.args.assetId;
+                const grantedUser = log.args.user;
+                if (grantedUser?.toLowerCase() === userAddress?.toLowerCase()) {
+                    const agent = agents.find(a => BigInt(a.numericId) === assetId);
+                    if (agent && !hiredIds.includes(agent.id)) {
+                        setHiredIds(prev => [...prev, agent.id]);
+                        console.log("On-chain sync: Agent hired event detected", agent.name);
+                    }
+                }
+            });
+        }
+    });
+
     const handleHire = async (agent: any) => {
-        if (!isConnected) return;
+        if (!isConnected || !userAddress) return;
         setHiringId(agent.id);
 
         try {
-            let permissionPayload: string;
+            // 1. Local FHE Encryption (now returns handle and proof)
+            const { handle, proof } = await encryptData(1, CONTRACT_ADDRESSES.ACCESS_CONTROL, userAddress);
 
-            // Immediate payload generation (no awaits if instance is ready or falling back)
-            const encrypted = await encryptData(1); // 1 = true
-            permissionPayload = toHex(encrypted);
+            console.log("Triggering Wallet for Hire with Handle:", handle);
 
-            console.log("Triggering Wallet for Hire:", permissionPayload);
+            // 2. On-chain setAccess with tracking
+            await handleTransaction(
+                writeContractAsync({
+                    address: CONTRACT_ADDRESSES.ACCESS_CONTROL as `0x${string}`,
+                    abi: ABIS.ACCESS_CONTROL,
+                    functionName: 'setAccess',
+                    args: [BigInt(agent.numericId), userAddress, handle, proof],
+                    gas: BigInt(5000000),
+                }),
+                `Hire ${agent.name}`
+            );
 
-            // Simulate a "Hire" transaction via AccessControl
-            await writeContractAsync({
-                address: CONTRACT_ADDRESSES.ACCESS_CONTROL as `0x${string}`,
-                abi: ABIS.ACCESS_CONTROL,
-                functionName: 'setAccess',
-                args: [BigInt(agent.numericId), userAddress, permissionPayload],
-            });
-
-            setHiredIds(prev => [...prev, agent.id]);
         } catch (error) {
             console.error('Hire failed:', error);
             alert("Transaction failed or rejected. Please check your wallet.");
@@ -155,16 +176,29 @@ const Marketplace = () => {
                                         <p className={`text-[10px] font-black ${agent.status === 'Active' ? 'text-green-500' : 'text-amber-500'}`}>{agent.status}</p>
                                     </div>
                                 </div>
-                                <button
-                                    onClick={() => handleHire(agent)}
-                                    disabled={hiringId !== null || hiredIds.includes(agent.id) || !isConnected}
-                                    className={`text-[8px] font-black uppercase tracking-widest px-6 py-2.5 rounded-xl active:scale-95 transition-all flex items-center gap-2 shadow-lg ${hiredIds.includes(agent.id)
-                                        ? 'bg-green-500 text-white'
-                                        : 'bg-black text-[#FFD208] group-hover:bg-[#FFD208] group-hover:text-black'
-                                        } disabled:opacity-50 disabled:grayscale`}
-                                >
-                                    {hiringId === agent.id ? 'Loading...' : hiredIds.includes(agent.id) ? 'Hired' : 'Hire Agent'}
-                                </button>
+                                {!isConnected ? (
+                                    <ConnectButton.Custom>
+                                        {({ openConnectModal }: { openConnectModal: () => void }) => (
+                                            <button
+                                                onClick={openConnectModal}
+                                                className="text-[8px] font-black uppercase tracking-widest px-6 py-2.5 rounded-xl bg-black text-[#FFD208] hover:bg-[#FFD208] hover:text-black transition-all shadow-lg active:scale-95"
+                                            >
+                                                Connect to Hire
+                                            </button>
+                                        )}
+                                    </ConnectButton.Custom>
+                                ) : (
+                                    <button
+                                        onClick={() => handleHire(agent)}
+                                        disabled={hiringId !== null || hiredIds.includes(agent.id) || !isConnected}
+                                        className={`text-[8px] font-black uppercase tracking-widest px-6 py-2.5 rounded-xl active:scale-95 transition-all flex items-center gap-2 shadow-lg ${hiredIds.includes(agent.id)
+                                            ? 'bg-green-500 text-white'
+                                            : 'bg-black text-[#FFD208] group-hover:bg-[#FFD208] group-hover:text-black'
+                                            } disabled:opacity-50 disabled:grayscale`}
+                                    >
+                                        {hiringId === agent.id ? 'Loading...' : hiredIds.includes(agent.id) ? 'Hired' : 'Hire Agent'}
+                                    </button>
+                                )}
                             </div>
                         </div>
                     ))

@@ -18,7 +18,12 @@ const zamaSepolia = {
     name: 'Zama Sepolia',
     nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
     rpcUrls: {
-        default: { http: ['https://rpc.ankr.com/eth_sepolia'] },
+        default: {
+            http: [
+                'https://ethereum-sepolia-rpc.publicnode.com',
+                'https://gateway.sepolia.zama.ai/'
+            ]
+        },
     },
     blockExplorers: {
         default: { name: 'Sepolia Etherscan', url: 'https://sepolia.etherscan.io' },

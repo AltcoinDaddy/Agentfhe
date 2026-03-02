@@ -2,8 +2,8 @@
   "_format": "hh-sol-cache-2",
   "files": {
     "/Users/daddy/Desktop/agent-fhe/contracts/AccessControl.sol": {
-      "lastModificationDate": 1772309160660,
-      "contentHash": "41041464797507facf8f37e233d36571",
+      "lastModificationDate": 1772389235084,
+      "contentHash": "0ad88f3054bae9366977024a02a9ff66",
       "sourceName": "contracts/AccessControl.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -30,7 +30,8 @@
         }
       },
       "imports": [
-        "@fhevm/solidity/lib/FHE.sol",
+        "fhevm/lib/TFHE.sol",
+        "fhevm/config/ZamaFHEVMConfig.sol",
         "@openzeppelin/contracts/access/Ownable.sol"
       ],
       "versionPragmas": [
@@ -194,8 +195,8 @@
       ]
     },
     "/Users/daddy/Desktop/agent-fhe/contracts/ModelFusion.sol": {
-      "lastModificationDate": 1772283227823,
-      "contentHash": "9ab09d2910c530db1197f1339271e3ac",
+      "lastModificationDate": 1772389271738,
+      "contentHash": "bb1beecb7a7e422b56a97d49fbb794e3",
       "sourceName": "contracts/ModelFusion.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -222,7 +223,8 @@
         }
       },
       "imports": [
-        "@fhevm/solidity/lib/FHE.sol",
+        "fhevm/lib/TFHE.sol",
+        "fhevm/config/ZamaFHEVMConfig.sol",
         "@openzeppelin/contracts/access/Ownable.sol"
       ],
       "versionPragmas": [
@@ -233,8 +235,8 @@
       ]
     },
     "/Users/daddy/Desktop/agent-fhe/contracts/RiskEngine.sol": {
-      "lastModificationDate": 1772283229320,
-      "contentHash": "540089d5c4792632d6088bd0cce5c4b7",
+      "lastModificationDate": 1772389319111,
+      "contentHash": "78a07bf6a8c1cf8dfc538afb4a820856",
       "sourceName": "contracts/RiskEngine.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -261,7 +263,9 @@
         }
       },
       "imports": [
-        "@fhevm/solidity/lib/FHE.sol"
+        "fhevm/lib/TFHE.sol",
+        "fhevm/config/ZamaFHEVMConfig.sol",
+        "@openzeppelin/contracts/access/Ownable.sol"
       ],
       "versionPragmas": [
         "^0.8.24"
@@ -271,8 +275,8 @@
       ]
     },
     "/Users/daddy/Desktop/agent-fhe/contracts/ConfidentialPool.sol": {
-      "lastModificationDate": 1772283344381,
-      "contentHash": "1d991288250b68504e576ecde8f92061",
+      "lastModificationDate": 1772445332216,
+      "contentHash": "be46b90921ce46a91a43e29414ae76f1",
       "sourceName": "contracts/ConfidentialPool.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -299,7 +303,8 @@
         }
       },
       "imports": [
-        "@fhevm/solidity/lib/FHE.sol",
+        "fhevm/lib/TFHE.sol",
+        "fhevm/config/ZamaFHEVMConfig.sol",
         "@openzeppelin/contracts/access/Ownable.sol",
         "@openzeppelin/contracts/utils/ReentrancyGuard.sol"
       ],
@@ -347,8 +352,8 @@
       ]
     },
     "/Users/daddy/Desktop/agent-fhe/contracts/ConfidentialGovernance.sol": {
-      "lastModificationDate": 1772283209796,
-      "contentHash": "5943bc688297c98e401ee4e0fbe43dfd",
+      "lastModificationDate": 1772389249601,
+      "contentHash": "020a8af8ad667f01c107a5e702761f67",
       "sourceName": "contracts/ConfidentialGovernance.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -375,7 +380,8 @@
         }
       },
       "imports": [
-        "@fhevm/solidity/lib/FHE.sol",
+        "fhevm/lib/TFHE.sol",
+        "fhevm/config/ZamaFHEVMConfig.sol",
         "@openzeppelin/contracts/access/Ownable.sol"
       ],
       "versionPragmas": [
@@ -570,6 +576,87 @@
       ],
       "artifacts": [
         "FhevmECDSA"
+      ]
+    },
+    "/Users/daddy/Desktop/agent-fhe/node_modules/@fhevm/solidity/config/ZamaConfig.sol": {
+      "lastModificationDate": 1772283144808,
+      "contentHash": "bae8e3847d254cc6b41f7a0967cec18e",
+      "sourceName": "@fhevm/solidity/config/ZamaConfig.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../lib/FHE.sol",
+        "../lib/Impl.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "ZamaConfig",
+        "ZamaEthereumConfig"
+      ]
+    },
+    "/Users/daddy/Desktop/agent-fhe/node_modules/fhevm/config/ZamaFHEVMConfig.sol": {
+      "lastModificationDate": 1772235935730,
+      "contentHash": "2b99c2f099c9ee96f76dec9acff7d320",
+      "sourceName": "fhevm/config/ZamaFHEVMConfig.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../lib/TFHE.sol",
+        "../lib/Impl.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "EthereumZamaFHEVMConfig",
+        "SepoliaZamaFHEVMConfig",
+        "ZamaFHEVMConfig"
       ]
     }
   }

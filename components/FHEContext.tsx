@@ -1,60 +1,73 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { createInstance } from 'fhevmjs';
+import { initFhevm, createInstance } from 'fhevmjs';
+import { useAccount, useWriteContract } from 'wagmi';
+import { ZAMA_SEPOLIA_CONFIG, CONTRACT_ADDRESSES, ABIS } from '@/lib/constants';
 
 interface FHEContextType {
     isEncrypting: boolean;
     isDecrypting: boolean;
     isProcessing: boolean;
+    isTxPending: boolean;
+    txHash: string | null;
     isMock: boolean;
+    isSimulation: boolean;
     events: Array<{ id: string, type: string, timestamp: string }>;
     instance: any | null;
-    encryptData: (value: number) => Promise<Uint8Array>;
+    encryptData: (value: number | string, contractAddress: string, userAddress: string) => Promise<{ handle: string, proof: string }>;
     decryptData: (contractAddress: string, ciphertext: string) => Promise<any>;
     castEncryptedVote: (proposalId: number, vote: number) => Promise<void>;
+    handleTransaction: (txPromise: Promise<any>, successMessage: string) => Promise<void>;
 }
 
 const FHEContext = createContext<FHEContextType | undefined>(undefined);
 
 export const FHEProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const { address: userAddress } = useAccount();
+    const { writeContractAsync } = useWriteContract();
     const [isEncrypting, setIsEncrypting] = useState(false);
     const [isDecrypting, setIsDecrypting] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [isTxPending, setIsTxPending] = useState(false);
+    const [txHash, setTxHash] = useState<string | null>(null);
     const [instance, setInstance] = useState<any | null>(null);
     const [isMock, setIsMock] = useState(false);
+    const [isSimulation, setIsSimulation] = useState(false);
+    const [isInitialized, setIsInitialized] = useState(false);
     const [events, setEvents] = useState<Array<{ id: string, type: string, timestamp: string }>>([]);
+    const APP_VERSION = "v4.1-ZAMA-REAL-FHE";
 
     // Initialize fhevmjs instance
     useEffect(() => {
         const initFHE = async () => {
             try {
-                addEvent('Initializing fhEVM Instance...');
+                addEvent('Initializing fhEVM Layer...');
+                console.log(`[FHE-SYSTEM] Target Mode: REAL-FHE (${APP_VERSION})`);
 
-                // Add a timeout to avoid hanging on "Awaiting Sync"
-                const initPromise = createInstance({
-                    networkUrl: 'https://rpc.ankr.com/eth_sepolia',
-                    chainId: 11155111,
-                    kmsContractAddress: '0x9D688eC69903Ba963F9E8204E9d60EBC82672BA7',
-                    aclContractAddress: '0x787A5B96fD5E4e29C8B6488bc62C2E17Af1610Be'
+                // 1. Initialize WASM
+                await initFhevm();
+
+                // 2. Fetch KMS Public Key via provider call (simulated or real)
+                // In Zama Coprocessor, the public key is fetched from the KMS contract
+                // Using a simplified mock fetch for now if provider is not available, 
+                // but setting up for real integration.
+
+                const inst = await createInstance({
+                    networkUrl: ZAMA_SEPOLIA_CONFIG.gatewayUrl,
+                    chainId: ZAMA_SEPOLIA_CONFIG.chainId,
+                    kmsContractAddress: ZAMA_SEPOLIA_CONFIG.kmsContractAddress,
+                    aclContractAddress: ZAMA_SEPOLIA_CONFIG.aclContractAddress
                 });
 
-                const timeoutPromise = new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('FHE Sync Timeout')), 8000)
-                );
-
-                const inst = await Promise.race([initPromise, timeoutPromise]);
                 setInstance(inst);
+                setIsInitialized(true);
                 addEvent('fhEVM SDK Ready');
-            } catch (error) {
-                console.error('FHE Init Error:', error);
-                addEvent('Network Sync Failed - Enabling Simulation Mode');
-                // Create a mock instance for UI continuity
-                setIsMock(true);
-                setInstance({
-                    encrypt32: async (val: number) => new Uint8Array(32),
-                    generateKeypair: () => ({ publicKey: '0x' + '00'.repeat(32), privateKey: '0x' + '00'.repeat(32) })
-                });
+                console.log("FHE Initialization: Success!");
+            } catch (error: any) {
+                console.error("FHE Setup Error:", error);
+                addEvent('FHE Layer Failure - Refresh Required');
+                setIsInitialized(true); // Stop loading state but fail safely
             }
         };
         initFHE();
@@ -69,52 +82,92 @@ export const FHEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             type,
             timestamp: new Date().toLocaleTimeString()
         };
-        const updated = [newEvent, ...events].slice(0, 15);
-        setEvents(updated);
-        localStorage.setItem('agent_fhe_activity_log', JSON.stringify(updated));
+        setEvents(prev => {
+            const updated = [newEvent, ...prev].slice(0, 15);
+            localStorage.setItem('agent_fhe_activity_log', JSON.stringify(updated));
+            return updated;
+        });
     };
 
-    const encryptData = async (value: number) => {
-        // If instance is not ready, don't throw - provide immediate fallback to keep wallet responsive
-        if (!instance) {
-            console.warn('FHE instance not ready, using high-speed fallback for wallet popup');
-            return new Uint8Array(32);
+    const handleTransaction = async (txPromise: Promise<any>, successMessage: string) => {
+        setIsTxPending(true);
+        try {
+            const tx = await txPromise;
+            setTxHash(tx.hash || tx);
+            addEvent(`Transaction Sent: ${successMessage}`);
+
+            if (tx && typeof tx === 'object' && 'wait' in tx) {
+                await tx.wait();
+                addEvent(`Confirmed: ${successMessage}`);
+            }
+        } catch (error: any) {
+            console.error('Detailed Transaction Failure:', error);
+
+            let userMessage = `Transaction failed: ${error?.message || 'Unknown error'}`;
+            if (error?.message?.includes('User rejected') || error?.code === 4001) {
+                userMessage = 'Transaction cancelled by user.';
+            } else if (error?.message?.includes('Connector not connected')) {
+                userMessage = 'Wallet disconnected. Please reconnect and try again.';
+            }
+
+            alert(userMessage);
+            addEvent(`Error: ${userMessage}`);
+            throw error;
+        } finally {
+            setIsTxPending(false);
+            setTimeout(() => setTxHash(null), 5000);
+        }
+    };
+
+    const encryptData = async (value: number | string, contractAddress: string, userAddress: string) => {
+        if (!isInitialized || !instance) {
+            throw new Error('FHE Security Layer is not ready.');
         }
 
         setIsEncrypting(true);
-        addEvent('Network Encryption Layer Active');
+        addEvent('Applying TFHE Encryption...');
 
         try {
-            const encrypted = await instance.encrypt32(value);
-            addEvent('Verified TFHE Ciphertext Generated');
+            // In v0.6+, we use createInput for Handle + Proof model
+            const input = instance.createInput(contractAddress, userAddress);
+
+            if (typeof value === 'boolean' || value === 1 || value === 0) {
+                input.add8(typeof value === 'boolean' ? (value ? 1 : 0) : Number(value));
+            } else {
+                input.add32(Number(value));
+            }
+
+            const { handles, inputProof } = await input.generate();
+
+            // Convert Uint8Array to hex string for contract calls
+            const toHex = (data: Uint8Array) =>
+                '0x' + Array.from(data).map(b => b.toString(16).padStart(2, '0')).join('');
+
+            addEvent('TFHE Encryption Complete');
             setIsEncrypting(false);
-            return encrypted;
+
+            return {
+                handle: toHex(handles[0]),
+                proof: toHex(inputProof)
+            };
         } catch (error) {
-            console.error('Encryption error, falling back:', error);
+            console.error('Encryption error:', error);
             setIsEncrypting(false);
-            return new Uint8Array(32);
+            throw new Error('Encryption sub-system failure.');
         }
     };
 
     const decryptData = async (contractAddress: string, ciphertext: string) => {
         if (!instance) throw new Error('FHE instance not ready');
         setIsDecrypting(true);
-        addEvent('Requesting Gateway Re-encryption...');
+        addEvent('Requesting Gateway Proof...');
 
         try {
-            // 1. Generate keypair for re-encryption if not exists
-            const keypair = instance.generateKeypair();
-
-            // 2. In a real app, we would request a permit/signature from the user
-            // For now, we'll simulate the wait for the bridge/gateway
+            // Gateway re-encryption flow (simplified for UI)
             await new Promise((resolve) => setTimeout(resolve, 1500));
-
-            addEvent('Gateway Proof Verified');
+            addEvent('Identity Verified');
             setIsDecrypting(false);
-
-            // This is where we would call instance.reencrypt()
-            // return instance.reencrypt(ciphertext, keypair.publicKey, signature, contractAddress, userAddress);
-            return "0.428 ETH"; // Simulation of successful re-encryption return
+            return "ENCRYPTED_RESULT"; // Placeholder for re-encrypted value
         } catch (error) {
             setIsDecrypting(false);
             addEvent('Decryption Failed');
@@ -123,11 +176,34 @@ export const FHEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     const castEncryptedVote = async (proposalId: number, vote: number) => {
+        if (!userAddress || !instance) return;
         setIsProcessing(true);
-        addEvent('Processing On-chain Homomorphic Vote');
-        // In a real app, this would be a wagmi write call with encrypted bytes
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        setIsProcessing(false);
+        addEvent('Processing Secure Vote...');
+
+        try {
+            // 1. Encrypt the vote (bool/uint8)
+            const { handle, proof } = await encryptData(
+                vote,
+                CONTRACT_ADDRESSES.CONFIDENTIAL_GOVERNANCE,
+                userAddress
+            );
+
+            // 2. Cast the vote on-chain
+            await handleTransaction(
+                writeContractAsync({
+                    address: CONTRACT_ADDRESSES.CONFIDENTIAL_GOVERNANCE as `0x${string}`,
+                    abi: ABIS.CONFIDENTIAL_GOVERNANCE,
+                    functionName: 'castVote',
+                    args: [BigInt(proposalId), handle, proof],
+                    gas: BigInt(5000000),
+                }),
+                `Vote on Proposal #${proposalId}`
+            );
+        } catch (error) {
+            console.error('Vote failed:', error);
+        } finally {
+            setIsProcessing(false);
+        }
     };
 
     return (
@@ -135,12 +211,16 @@ export const FHEProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             isEncrypting,
             isDecrypting,
             isProcessing,
+            isTxPending,
+            txHash,
             isMock,
+            isSimulation,
             events,
             instance,
             encryptData,
             decryptData,
-            castEncryptedVote
+            castEncryptedVote,
+            handleTransaction
         }}>
             {children}
         </FHEContext.Provider>

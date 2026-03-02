@@ -1,38 +1,46 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "@fhevm/solidity/lib/FHE.sol";
+import "fhevm/lib/TFHE.sol";
+import "fhevm/config/ZamaFHEVMConfig.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
  * @title RiskEngine
- * @dev Performs homomorphic comparisons on encrypted AI asset data
- * to determine suitability for loans without revealing raw data.
+ * @dev Confidential risk assessment using homomorphic comparisons.
  */
-contract RiskEngine {
+contract RiskEngine is SepoliaZamaFHEVMConfig, Ownable {
+    constructor() Ownable(msg.sender) {}
+
     /**
-     * @dev Check if an encrypted quality score meets a given threshold.
-     * @param score Encrypted score handle.
-     * @param threshold Public threshold for approval.
-     * @return result Encrypted boolean indicating if the score is sufficient.
+     * @dev Check if an encrypted score meets a threshold without revealing the score.
+     * @param encryptedScore handle of the score
+     * @param inputProof proof for the encrypted score
+     * @param threshold Public threshold for comparison
+     * @return result Encrypted boolean result
      */
     function isQualified(
-        euint32 score,
+        einput encryptedScore,
+        bytes calldata inputProof,
         uint32 threshold
-    ) external returns (ebool) {
-        // Compute: score >= threshold
-        // The comparison result is an encrypted boolean (ebool)
-        return FHE.ge(score, threshold);
+    ) external returns (ebool result) {
+        euint32 score = TFHE.asEuint32(encryptedScore, inputProof);
+        result = TFHE.gt(score, threshold);
     }
 
     /**
-     * @dev Homomorphically combine multiple encrypted metrics.
-     * Example: Score = (Quality + DataFreshness) / 2
+     * @dev Compute aggregate risk score from multiple encrypted inputs.
      */
     function computeAggregateScore(
-        euint32 q,
-        euint32 f
-    ) external returns (euint32) {
-        euint32 sum = FHE.add(q, f);
-        return FHE.div(sum, uint32(2));
+        einput[] calldata handles,
+        bytes calldata inputProof
+    ) external returns (euint32 aggregate) {
+        aggregate = TFHE.asEuint32(0);
+        for (uint i = 0; i < handles.length; i++) {
+            aggregate = TFHE.add(
+                aggregate,
+                TFHE.asEuint32(handles[i], inputProof)
+            );
+        }
     }
 }
